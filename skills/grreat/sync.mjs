@@ -316,10 +316,15 @@ function normalizeCanonicalRecord(record, { sourceRoot, obverse, parentSection }
   return { ...normalized, digest: digestRecord(syncShape(normalized)) };
 }
 
+/** A record under a roadmap record is placed on that step: work and time support it, evidence informs it. */
+const STEP_PLACEMENT_KINDS = { execution: 'supports', time: 'supports', research: 'informs', analysis: 'informs' };
+
 function relationKindFor(record, parentSection) {
   if (!record.parent) return undefined;
   if (record.section === 'goal') return 'subgoal-of';
-  return parentSection === 'goal' ? 'belongs-to' : 'related-to';
+  if (parentSection === 'goal') return 'belongs-to';
+  if (parentSection === 'roadmap') return STEP_PLACEMENT_KINDS[record.section] ?? 'related-to';
+  return 'related-to';
 }
 
 
@@ -647,7 +652,11 @@ function relationStateFor(previous, sourceId) {
 
 function parentChanged(record, prior, relation) {
   const priorParent = relation?.parentSourceId ?? prior?.parentSourceId;
-  return priorParent !== undefined && priorParent !== (record.parent ?? null);
+  if (priorParent !== undefined && priorParent !== (record.parent ?? null)) return true;
+  // Same parent, new relation kind (e.g. a vault synced when every step child was `related-to`):
+  // the old relation is archived and the new one created, like a move.
+  return Boolean(record.parent) && priorParent === record.parent && relation?.remoteId !== undefined
+    && relation.archived !== true && relation.pending !== true && relation.digest !== relationDigest(record);
 }
 
 function contentChanged(record, prior) {
