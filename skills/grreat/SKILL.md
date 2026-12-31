@@ -2,7 +2,7 @@
 name: grreat
 description: "Plan, adopt, execute, and resume substantial projects with GRREAT. Use a linked Markdown vault for Goals, Research, Roadmap, Execution, Analysis, and Time; carry Plan-mode decisions into evidence-based execution and future sessions. Use when asked for GRREAT, adopting an ongoing project, or continuing a tracked goal. App sync and semantic search are optional."
 metadata:
-  version: "1.3.2"
+  version: "1.5.0"
 ---
 
 # GRREAT
@@ -55,6 +55,11 @@ Keep Now compact: current milestone, next action, blockers, latest check and its
 
 Do not turn every tool call into a journal entry. At handoff, another session should be able to locate the goal, understand what remains, and continue without reconstructing the conversation. Mark completion only when the success signals have supporting evidence; distinguish observed, reported, inferred, and unverified progress.
 
+## Task briefs
+
+For handing one bounded task to a subagent and filing its report as evidence, use the `grreat-briefs` skill.
+Briefs live in the vault under `briefs/`; `validate.mjs` checks only that each names a step record that exists.
+
 ## Retrieval and backlinks
 
 Use the manifest and `rg` first for known files, record IDs, links, and exact terms. When wording is uncertain, use an available **zvec-grep (`zg`)** index for relevant research, decisions, or implementation evidence, then read and verify the source. Keep searches within the current project. See [retrieval.md](references/retrieval.md) when semantic discovery is useful. Missing search tooling must not block ordinary work.
@@ -68,9 +73,20 @@ node /path/to/grreat/validate.mjs docs/grreat
 
 Validation checks the canonical protocol, current manifest focus, and linked in-vault note targets. It does not prove work is complete or verify external evidence.
 
-## Optional app connection
+## Optional app connection and cloned Git workspaces
 
-Local planning and execution need no account or credentials. If the user wants the app mirror, read [sync.md](references/sync.md). Markdown stays authoritative; use the existing versioned direct-RPC sync. Never infer permission to upload notes merely from skill installation or adoption.
+Local planning and execution need no account or credentials.
+
+- **Cloned GRREAT workspace repos (folder-native / Artifacts):** when working inside a cloned workspace with a root `AGENTS.md` and `.grreat/workspace.json`, start at `AGENTS.md`, isolate proposed changes on a `proposal/<run-id>` branch, validate before committing with `GRREAT-*` trailers, and use the local derived index for selective retrieval across one or more cloned repos:
+
+```sh
+node /path/to/grreat/workspace.mjs validate --directory .
+node /path/to/grreat/workspace.mjs proposal --directory . --run run-001
+node /path/to/grreat/workspace.mjs commit --directory . --run run-001 --intent "Summarize finding" -m "Add research finding"
+node /path/to/grreat/workspace.mjs index --directory . --query "Artifacts"
+```
+
+- **Legacy one-way app mirror (`docs/grreat/`):** if the user wants the app mirror for an embedded vault, read [sync.md](references/sync.md). Markdown stays authoritative; use the existing versioned direct-RPC sync. Never infer permission to upload notes merely from skill installation or adoption.
 
 ## Staying current
 

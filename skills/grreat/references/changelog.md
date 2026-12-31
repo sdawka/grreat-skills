@@ -1,5 +1,16 @@
 # Skill releases
 
+## 1.5.0
+
+- App sync places a record kept under a Roadmap record on that step: Execution and Time records support it, Research and Analysis records inform it. A relation synced earlier under the old kind is archived and created again with the new one.
+- `validate.mjs` checks that each brief under a vault's `briefs/` folder names a step record that exists, and reports `BRIEF_STEP` when it does not. Briefs are not counted as records.
+- Task briefs (cutting a brief, checking a brief or report, filing the report as journal evidence, and `TASK.md` for the subagent) are not part of this skill. They are the separate `grreat-briefs` skill.
+
+## 1.4.0
+
+- Added standalone zero-dependency `workspace.mjs` for folder-native GRREAT Git workspaces (`validate`, `proposal`, `commit` with `GRREAT-*` trailers, and local multi-repo `index` for selective context retrieval).
+- Preserves full compatibility with `docs/grreat/` vaults, `validate.mjs`, `project.mjs`, and optional RPC sync.
+
 ## 1.3.2
 
 - App sync maps an **Outputs** list on Goals and Roadmap records to native outputs: `- [ ]` planned, `- [x]` done, optional `— check: …`. Removing the list clears outputs the sync owned.

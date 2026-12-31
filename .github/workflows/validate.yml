@@ -18,3 +18,11 @@ jobs:
           node skills/grreat/project.mjs init --title "Validation" --directory "$RUNNER_TEMP/grreat-vault"
           node skills/grreat/validate.mjs "$RUNNER_TEMP/grreat-vault"
           node skills/grreat/project.mjs context --directory "$RUNNER_TEMP/grreat-vault"
+      - name: Cut, validate and file a task brief outside a vault
+        run: |
+          work="$RUNNER_TEMP/briefs-work"
+          mkdir -p "$work"
+          printf '%s\n' '<!-- grreat:record id=task.example -->' '# Example task' '' 'Add a greeting file.' > "$work/roadmap.md"
+          node skills/grreat-briefs/brief.mjs cut --directory "$work" --step task.example --slug example
+          test -f "$work/briefs/example.md"
+          node skills/grreat/validate.mjs "$RUNNER_TEMP/grreat-vault"
